@@ -1,6 +1,43 @@
-﻿@{
+﻿@using Microsoft.AspNetCore.Identity
+@model IEnumerable<IdentityUser>
+@inject UserManager<IdentityUser> UserManager
+
+@{
     ViewData["Title"] = "Admin-Dashboard";
 }
 
 <h2>Admin dashboard </h2>
+<hr />
 
+<h3>Mange User Roles</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Roles</th>
+            <th>New Role</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var user in Model)
+    {
+            var roles = await UserManager.GetRolesAsync(user);
+            <tr>
+            <td>@user.Email</td>
+                <td>@string.Join(",",roles)</td>
+            <td>
+                    <form asp-action="ChangeRole" method="post" class="d-flex">
+                    <input type="hidden" name="userId" value="@user.Id"/>
+                    <select name="role" class="form-control me-4">
+                        <option>User</option>
+                        <option>Manager</option>
+                        <option>Admin</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Change</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
